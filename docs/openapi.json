@@ -1,0 +1,417 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Конструктор тестовых API",
+    "version": "1.0.0",
+    "description": "Управление тестовыми HTTP-маршрутами. Маршруты хранятся в оперативной памяти. Для работы Swagger UI запустите сервер локально и разрешите браузеру доступ к локальной сети при запросе."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Локальный сервер"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Проверка соединения",
+        "responses": {
+          "200": {
+            "description": "Сервер доступен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routes": {
+      "get": {
+        "summary": "Список маршрутов",
+        "responses": {
+          "200": {
+            "description": "Список",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Route"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Создать маршрут",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteInput"
+              },
+              "example": {
+                "method": "GET",
+                "path": "/users",
+                "status": 200,
+                "body": [
+                  {
+                    "id": 1,
+                    "name": "Анна"
+                  }
+                ],
+                "delay": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт или лимит маршрутов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тело больше 64 КиБ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/routes/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Получить маршрут",
+        "responses": {
+          "200": {
+            "description": "Маршрут",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Изменить маршрут",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteInput"
+              },
+              "example": {
+                "method": "GET",
+                "path": "/users",
+                "status": 200,
+                "body": [
+                  {
+                    "id": 1,
+                    "name": "Анна"
+                  }
+                ],
+                "delay": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Обновлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт или лимит маршрутов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тело больше 64 КиБ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Удалить маршрут",
+        "responses": {
+          "204": {
+            "description": "Удалён"
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock/{path}": {
+      "parameters": [
+        {
+          "name": "path",
+          "in": "path",
+          "required": true,
+          "description": "Один сегмент пути, например users. Для вложенных путей обращайтесь к /mock/users/1 напрямую.",
+          "schema": {
+            "type": "string",
+            "example": "users"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Вызвать тестовый маршрут (GET)",
+        "description": "Код и JSON определяются настройками маршрута. Тело входного запроса не влияет на ответ.",
+        "responses": {
+          "default": {
+            "description": "Настроенный ответ или ошибка 404",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Вызвать тестовый маршрут (POST)",
+        "description": "Код и JSON определяются настройками маршрута. Тело входного запроса не влияет на ответ.",
+        "responses": {
+          "default": {
+            "description": "Настроенный ответ или ошибка 404",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Вызвать тестовый маршрут (PUT)",
+        "description": "Код и JSON определяются настройками маршрута. Тело входного запроса не влияет на ответ.",
+        "responses": {
+          "default": {
+            "description": "Настроенный ответ или ошибка 404",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Вызвать тестовый маршрут (PATCH)",
+        "description": "Код и JSON определяются настройками маршрута. Тело входного запроса не влияет на ответ.",
+        "responses": {
+          "default": {
+            "description": "Настроенный ответ или ошибка 404",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Вызвать тестовый маршрут (DELETE)",
+        "description": "Код и JSON определяются настройками маршрута. Тело входного запроса не влияет на ответ.",
+        "responses": {
+          "default": {
+            "description": "Настроенный ответ или ошибка 404",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RouteInput": {
+        "type": "object",
+        "required": [
+          "method",
+          "path",
+          "status",
+          "body"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*$",
+            "maxLength": 200,
+            "example": "/users"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 599,
+            "example": 200
+          },
+          "body": {},
+          "delay": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000,
+            "default": 0
+          }
+        }
+      },
+      "Route": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RouteInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
