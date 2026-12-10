@@ -19,8 +19,8 @@ jobs:
         run: |
           docker build -t mock-api-test .
           docker run -d --name mock-api -p 127.0.0.1:8080:8080 mock-api-test
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:8080/health
-          docker rm -f mock-api
+          trap 'docker logs mock-api; docker rm -f mock-api' EXIT
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:8080/health
   image:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
